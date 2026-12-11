@@ -2,532 +2,136 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PPL Program</title>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Workout Program</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --push: #FF4136; --pull: #0074D9; --legs: #2ECC40;
-    --gold: #FFB700; --bg: #0a0a0a; --card: #111111;
-    --card2: #181818; --muted: #888; --border: #2a2a2a;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    background: var(--bg); color: #f0f0f0;
-    font-family: 'DM Sans', sans-serif; font-size: 14px;
-    line-height: 1.5; max-width: 520px; margin: 0 auto;
-    padding: 0 0 48px; min-height: 100vh;
-  }
-  @media (max-width: 360px) {
-    body { font-size: 13px; }
-    .title { font-size: 30px !important; }
-    .tab { font-size: 10px !important; padding: 8px 9px !important; }
-    .day-label { font-size: 17px !important; }
-    .ex-name { font-size: 12px !important; }
-    .header { padding: 18px 14px 14px !important; }
-    .day-panel { padding: 12px !important; }
-  }
-
-  /* HEADER */
-  .header {
-    background: var(--card); border-bottom: 1px solid var(--border);
-    padding: 24px 20px 16px;
-    padding-top: max(24px, env(safe-area-inset-top, 24px));
-    position: sticky; top: 0; z-index: 100;
-  }
-  .title { font-family: 'Bebas Neue', sans-serif; font-size: 36px; letter-spacing: 2px; line-height: 1; color: #fff; }
-  .subtitle { color: var(--muted); font-size: 11px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; margin-top: 3px; }
-
-  /* LEGEND PILLS */
-  .legend-pills { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 10px; }
-  .pill { font-size: 9px; font-weight: 700; letter-spacing: 0.4px; padding: 2px 8px; border-radius: 10px; }
-  .pill-rir2 { background: rgba(46,204,64,0.12); color: #2ECC40; border: 1px solid rgba(46,204,64,0.25); }
-  .pill-rir1 { background: rgba(255,183,0,0.12); color: var(--gold); border: 1px solid rgba(255,183,0,0.25); }
-  .pill-fail { background: rgba(255,65,54,0.12); color: var(--push); border: 1px solid rgba(255,65,54,0.25); }
-
-  /* TABS */
-  .tab-nav { display: flex; background: var(--card); border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
-  .tab-nav::-webkit-scrollbar { display: none; }
-  .tab {
-    flex: 0 0 auto; padding: 10px 13px; font-size: 11px; font-weight: 600;
-    letter-spacing: 0.4px; text-transform: uppercase; cursor: pointer;
-    border-bottom: 2px solid transparent; color: var(--muted);
-    transition: all 0.2s; white-space: nowrap; border: none; background: none;
-  }
-  .tab.push.active { color: var(--push); border-bottom-color: var(--push); }
-  .tab.pull.active { color: var(--pull); border-bottom-color: var(--pull); }
-  .tab.legs.active { color: var(--legs); border-bottom-color: var(--legs); }
-
-  /* PANELS */
-  .day-panel { display: none; padding: 14px; }
-  .day-panel.active { display: block; }
-
-  /* DAY CARD */
-  .day-card { background: var(--card); border-radius: 14px; overflow: hidden; margin-bottom: 12px; border: 1px solid var(--border); }
-  .day-header { display: flex; align-items: center; justify-content: space-between; padding: 13px 14px 11px; }
-  .day-label { font-family: 'Bebas Neue', sans-serif; font-size: 21px; letter-spacing: 1px; }
-  .day-header.push .day-label { color: var(--push); }
-  .day-header.pull .day-label { color: var(--pull); }
-  .day-header.legs .day-label { color: var(--legs); }
-  .focus-tag { font-size: 10px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); background: var(--bg); padding: 3px 8px; border-radius: 6px; }
-
-  /* EXERCISE LIST */
-  .ex-list { padding: 0 10px 12px; }
-  .ex-item {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 9px 10px; border-radius: 8px; margin-bottom: 3px;
-    background: var(--card2); gap: 8px; flex-wrap: nowrap;
-  }
-  .ex-item:last-child { margin-bottom: 0; }
-
-  .ex-item.progress {
-    background: rgba(255,183,0,0.05);
-    border: 1px solid rgba(255,183,0,0.2);
-    border-left: 3px solid var(--gold);
-  }
-  .ex-item.progress .ex-name { color: #fff; font-weight: 600; }
-  .ex-item.progress .sets-badge { background: rgba(255,183,0,0.14); color: var(--gold); }
-
-  .ex-item.optional { opacity: 0.45; border: 1px dashed rgba(255,255,255,0.1); background: transparent; }
-  .ex-item.optional .ex-name::after { content: " (optional)"; font-size: 10px; font-weight: 400; color: #555; font-style: italic; }
-
-  .ex-left { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
-  .ex-name { font-weight: 500; font-size: 13px; color: #ccc; min-width: 0; }
-
-  /* Effort dots */
-  .effort-dots { display: flex; flex-direction: column; gap: 3px; align-items: center; flex-shrink: 0; }
-  .dot { width: 7px; height: 7px; border-radius: 50%; }
-  .dot.rir2 { background: #2ECC40; box-shadow: 0 0 4px rgba(46,204,64,0.5); }
-  .dot.rir1 { background: var(--gold); box-shadow: 0 0 4px rgba(255,183,0,0.5); }
-  .dot.fail { background: var(--push); box-shadow: 0 0 4px rgba(255,65,54,0.45); }
-
-  .ex-detail { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
-  .sets-badge { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 5px; background: rgba(255,255,255,0.06); color: #bbb; white-space: nowrap; }
-  .reps-badge { font-size: 11px; font-weight: 500; color: var(--muted); white-space: nowrap; }
-
-  .divider { height: 1px; background: var(--border); margin: 5px 8px 7px; }
+:root{--push:#FF4136;--pull:#0074D9;--legs:#2ECC40;--gold:#FFB700;--bg:#0a0a0a;--card:#111;--card2:#181818;--muted:#888;--border:#2a2a2a}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:#f0f0f0;font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.5;max-width:520px;margin:0 auto;padding:0 0 48px;min-height:100vh}
+.push{--c:var(--push)}.pull{--c:var(--pull)}.legs{--c:var(--legs)}
+.header{background:var(--card);border-bottom:1px solid var(--border);padding:22px 20px 14px;padding-top:max(22px,env(safe-area-inset-top,22px));position:sticky;top:0;z-index:100}
+.title{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:2px;line-height:1;color:#fff}
+.subtitle{color:var(--muted);font-size:11px;font-weight:500;letter-spacing:1px;text-transform:uppercase;margin-top:3px}
+.pills{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.pill{font-size:9px;font-weight:700;letter-spacing:.4px;padding:2px 8px;border-radius:10px;border:1px solid}
+.pill.g{background:rgba(46,204,64,.12);color:#2ECC40;border-color:rgba(46,204,64,.25)}
+.pill.y{background:rgba(255,183,0,.12);color:var(--gold);border-color:rgba(255,183,0,.25)}
+.pill.r{background:rgba(255,65,54,.12);color:var(--push);border-color:rgba(255,65,54,.25)}
+.hint{font-size:9px;color:#555;margin-left:2px}
+.tabs{display:flex;background:var(--card);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;padding:11px 14px;font:700 11px 'DM Sans',sans-serif;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.tab.active{color:var(--c);border-bottom-color:var(--c)}
+.panel{display:none;padding:14px}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 14px 11px}
+.day{font-family:'Bebas Neue',sans-serif;font-size:21px;letter-spacing:1px;color:var(--c);white-space:nowrap}
+.tag{font-size:10px;font-weight:600;letter-spacing:.4px;color:var(--muted);background:var(--bg);padding:3px 8px;border-radius:6px;text-align:right}
+.list{padding:0 10px 12px}
+.ex{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:8px;margin-bottom:3px;background:var(--card2)}
+.ex.main{background:rgba(255,183,0,.05);border:1px solid rgba(255,183,0,.2);border-left:3px solid var(--gold)}
+.ex.main .name{color:#fff;font-weight:600}
+.ex.main .sets{background:rgba(255,183,0,.14);color:var(--gold)}
+.left{display:flex;align-items:center;gap:9px;flex:1;min-width:0}
+.dots{display:flex;flex-direction:column;gap:3px;flex-shrink:0}
+.dot{width:7px;height:7px;border-radius:50%}
+.dot.g{background:#2ECC40;box-shadow:0 0 4px rgba(46,204,64,.5)}
+.dot.y{background:var(--gold);box-shadow:0 0 4px rgba(255,183,0,.5)}
+.dot.r{background:var(--push);box-shadow:0 0 4px rgba(255,65,54,.45)}
+.name{font-weight:500;font-size:13px;color:#ccc}
+.note{display:block;font-size:10px;font-weight:400;color:#777}
+.meta{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.sets{font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;background:rgba(255,255,255,.06);color:#bbb;white-space:nowrap}
+.reps{font-size:11px;font-weight:500;color:var(--muted);white-space:nowrap}
+.div{height:1px;background:var(--border);margin:5px 8px 7px}
+.foot{text-align:center;padding:6px 24px 0;color:#555;font-size:11px;line-height:1.6}
+.foot b{color:#777}
+@media(max-width:360px){body{font-size:13px}.title{font-size:28px}.tab{padding:10px 10px;font-size:10px}.day{font-size:18px}.name{font-size:12px}.panel{padding:10px}.tag{font-size:9px}}
 </style>
 </head>
 <body>
-
 <div class="header">
-  <div class="title">PPL PROGRAM</div>
-  <div class="subtitle">6-Day Push · Pull · Legs &nbsp;·&nbsp; A / B Split</div>
-  <div class="legend-pills">
-    <span class="pill pill-rir2">🟢 2 RIR</span>
-    <span class="pill pill-rir1">🟡 1 RIR</span>
-    <span class="pill pill-fail">🔴 Failure</span>
+  <div class="title">WORKOUT PROGRAM</div>
+  <div class="subtitle">6-Day Split · Every Muscle 2× a Week</div>
+  <div class="pills">
+    <span class="pill g">🟢 2 RIR</span><span class="pill y">🟡 1 RIR</span><span class="pill r">🔴 Failure / near</span><span class="hint">1 dot = 1 set</span>
   </div>
 </div>
-
-<div class="tab-nav">
-  <button class="tab push active" onclick="showTab('day1',this)">Push A</button>
-  <button class="tab pull"        onclick="showTab('day2',this)">Pull A</button>
-  <button class="tab legs"        onclick="showTab('day3',this)">Legs A</button>
-  <button class="tab push"        onclick="showTab('day4',this)">Push B</button>
-  <button class="tab pull"        onclick="showTab('day5',this)">Pull B</button>
-  <button class="tab legs"        onclick="showTab('day6',this)">Legs B</button>
-</div>
-
-<!-- ══════════ PUSH A ══════════ -->
-<div id="tab-day1" class="day-panel active">
-  <div class="day-card">
-    <div class="day-header push">
-      <span class="day-label">🔴 Push A</span>
-      <span class="focus-tag">Chest Focus</span>
-    </div>
-    <div class="ex-list">
-
-      <div class="ex-item progress">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot rir2"></div><div class="dot rir1"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Barbell Bench Press</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">4–8</span></div>
-      </div>
-
-      <div class="ex-item">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot fail"></div><div class="dot fail"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Incline Cable Fly</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">8–12</span></div>
-      </div>
-
-      <div class="ex-item progress">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot rir2"></div><div class="dot rir1"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Overhead Press</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">6–8</span></div>
-      </div>
-
-      <div class="divider"></div>
-
-      <div class="ex-item">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot fail"></div><div class="dot fail"></div><div class="dot fail"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Cable Lateral Raise</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">4 sets</span><span class="reps-badge">8–12</span></div>
-      </div>
-
-      <div class="ex-item">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot fail"></div><div class="dot fail"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Tricep Pushdown</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">8–12</span></div>
-      </div>
-
-      <div class="ex-item">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot fail"></div><div class="dot fail"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Tricep Overhead Extension</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">8–12</span></div>
-      </div>
-
-    </div>
-  </div>
-</div>
-
-<!-- ══════════ PULL A ══════════ -->
-<div id="tab-day2" class="day-panel">
-  <div class="day-card">
-    <div class="day-header pull">
-      <span class="day-label">🔵 Pull A</span>
-      <span class="focus-tag">Vertical &amp; Width</span>
-    </div>
-    <div class="ex-list">
-
-      <div class="ex-item progress">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot rir2"></div><div class="dot rir1"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Pull-Ups</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">4–8</span></div>
-      </div>
-
-      <div class="ex-item progress">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot rir2"></div><div class="dot rir1"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Seated Cable Row</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">8–12</span></div>
-      </div>
-
-      <div class="ex-item progress">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot rir2"></div><div class="dot rir1"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Lat Pulldown</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">6–8</span></div>
-      </div>
-
-      <div class="divider"></div>
-
-      <div class="ex-item">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot fail"></div><div class="dot fail"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Cable Crossover Rear Delt Fly</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">8–12</span></div>
-      </div>
-
-      <div class="ex-item">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot fail"></div><div class="dot fail"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Front Shrugs (DB or Barbell)</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">8–12</span></div>
-      </div>
-
-      <div class="ex-item">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot fail"></div><div class="dot fail"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Incline DB Curl</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">8–12</span></div>
-      </div>
-
-    </div>
-  </div>
-</div>
-
-<!-- ══════════ LEGS A ══════════ -->
-<div id="tab-day3" class="day-panel">
-  <div class="day-card">
-    <div class="day-header legs">
-      <span class="day-label">🟢 Legs A</span>
-      <span class="focus-tag">Quad Focus</span>
-    </div>
-    <div class="ex-list">
-
-      <div class="ex-item progress">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot rir2"></div><div class="dot rir2"></div><div class="dot rir1"></div></div>
-          <span class="ex-name">Back Squats</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">4–8</span></div>
-      </div>
-
-      <div class="ex-item progress">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot rir2"></div><div class="dot rir2"></div><div class="dot rir1"></div></div>
-          <span class="ex-name">Light DB RDLs</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">2–3 sets</span><span class="reps-badge">10–12</span></div>
-      </div>
-
-      <div class="divider"></div>
-
-      <div class="ex-item">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot fail"></div><div class="dot fail"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Leg Extensions</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">8–12</span></div>
-      </div>
-
-      <div class="ex-item">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot fail"></div><div class="dot fail"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Leg Curls</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">8–12</span></div>
-      </div>
-
-      <div class="ex-item">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot fail"></div><div class="dot fail"></div><div class="dot fail"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Calf Raises</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">4 sets</span><span class="reps-badge">8–12</span></div>
-      </div>
-
-      <div class="ex-item">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot fail"></div><div class="dot fail"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Cable Crunches</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">8–12</span></div>
-      </div>
-
-    </div>
-  </div>
-</div>
-
-<!-- ══════════ PUSH B ══════════ -->
-<div id="tab-day4" class="day-panel">
-  <div class="day-card">
-    <div class="day-header push">
-      <span class="day-label">🔴 Push B</span>
-      <span class="focus-tag">Upper Chest &amp; Delts</span>
-    </div>
-    <div class="ex-list">
-
-      <div class="ex-item progress">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot rir2"></div><div class="dot rir1"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Incline DB Press</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">4–8</span></div>
-      </div>
-
-      <div class="ex-item">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot fail"></div><div class="dot fail"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Pec Deck</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">8–12</span></div>
-      </div>
-
-      <div class="ex-item progress">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot rir2"></div><div class="dot rir1"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Machine Shoulder Press</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">8–12</span></div>
-      </div>
-
-      <div class="divider"></div>
-
-      <div class="ex-item">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot fail"></div><div class="dot fail"></div><div class="dot fail"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Cable Lateral Raise</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">4 sets</span><span class="reps-badge">8–12</span></div>
-      </div>
-
-      <div class="ex-item">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot fail"></div><div class="dot fail"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Tricep Pushdown</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">8–12</span></div>
-      </div>
-
-      <div class="ex-item">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot fail"></div><div class="dot fail"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Tricep Overhead Extension</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">8–12</span></div>
-      </div>
-
-    </div>
-  </div>
-</div>
-
-<!-- ══════════ PULL B ══════════ -->
-<div id="tab-day5" class="day-panel">
-  <div class="day-card">
-    <div class="day-header pull">
-      <span class="day-label">🔵 Pull B</span>
-      <span class="focus-tag">Back Thickness</span>
-    </div>
-    <div class="ex-list">
-
-      <div class="ex-item progress">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot rir2"></div><div class="dot rir1"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Chest-Supported Row (T-Bar / Machine)</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">8–12</span></div>
-      </div>
-
-      <div class="ex-item progress">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot rir2"></div><div class="dot rir1"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Lat Pulldown</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">8–12</span></div>
-      </div>
-
-      <div class="ex-item progress">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot rir2"></div><div class="dot rir1"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Seated Cable Row</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">8–12</span></div>
-      </div>
-
-      <div class="divider"></div>
-
-      <div class="ex-item">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot fail"></div><div class="dot fail"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Cable Crossover Rear Delt Fly</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">8–12</span></div>
-      </div>
-
-      <div class="ex-item">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot fail"></div><div class="dot fail"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Barbell Curl</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">6–8</span></div>
-      </div>
-
-      <div class="ex-item">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot fail"></div><div class="dot fail"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Hammer Curl</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">8–12</span></div>
-      </div>
-
-    </div>
-  </div>
-</div>
-
-<!-- ══════════ LEGS B ══════════ -->
-<div id="tab-day6" class="day-panel">
-  <div class="day-card">
-    <div class="day-header legs">
-      <span class="day-label">🟢 Legs B</span>
-      <span class="focus-tag">Posterior &amp; Volume</span>
-    </div>
-    <div class="ex-list">
-
-      <div class="ex-item progress">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot rir2"></div><div class="dot rir1"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Leg Press</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">8–12</span></div>
-      </div>
-
-      <div class="ex-item progress">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot rir2"></div><div class="dot rir2"></div><div class="dot rir1"></div></div>
-          <span class="ex-name">Barbell RDLs</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">6–8</span></div>
-      </div>
-
-      <div class="divider"></div>
-
-      <div class="ex-item">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot fail"></div><div class="dot fail"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Leg Extensions</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">8–12</span></div>
-      </div>
-
-      <div class="ex-item">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot fail"></div><div class="dot fail"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Leg Curls</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">8–12</span></div>
-      </div>
-
-      <div class="ex-item">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot fail"></div><div class="dot fail"></div><div class="dot fail"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Calf Raises</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">4 sets</span><span class="reps-badge">8–12</span></div>
-      </div>
-
-      <div class="ex-item">
-        <div class="ex-left">
-          <div class="effort-dots"><div class="dot fail"></div><div class="dot fail"></div><div class="dot fail"></div></div>
-          <span class="ex-name">Cable Crunches</span>
-        </div>
-        <div class="ex-detail"><span class="sets-badge">3 sets</span><span class="reps-badge">8–12</span></div>
-      </div>
-
-    </div>
-  </div>
-</div>
-
+<div class="tabs" id="tabs"></div>
+<div id="panels"></div>
+<div class="foot"><b>Rest day after Legs B.</b><br>Hit the top of the rep range on every set at the listed effort, then add weight next session.</div>
 <script>
-function showTab(id, el) {
-  document.querySelectorAll('.day-panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.getElementById('tab-' + id).classList.add('active');
-  el.classList.add('active');
-  localStorage.setItem('ppl_active_tab', id);
+// exercise: [name, sets, reps, effort dots (g=2 RIR, y=1 RIR, r=failure), main lift (1), note]
+const D=[
+{t:'pull',e:'🔵',n:'Pull A',tag:'Back · Biceps · Delts',x:[
+['Pull-Ups',3,'4–8','gyr',1,'add weight once you hit 3×8 cleanly'],
+['Seated Cable Row',3,'8–12','gyr',1,'full stretch and squeeze'],
+['Lat Pulldown',3,'6–8','gyr',1],
+['Cable Crossover Rear Delt Fly',3,'12–20','rrr'],
+['Front Shrugs (DB / Barbell)',3,'8–12','rrr',0,'pause 1 sec at the top'],
+['Incline DB Curl',3,'8–12','rrr'],
+['Cable Lateral Raise',3,'12–20','rrr']]},
+{t:'push',e:'🔴',n:'Push A',tag:'Chest · Shoulders · Triceps',x:[
+['Barbell Bench Press',4,'4–8','gyyr',1],
+['Incline Cable Fly',3,'8–12','rrr'],
+['Overhead Press',3,'6–8','gyr',1],
+['Cable Lateral Raise',4,'12–20','rrrr'],
+['Tricep Pushdown',3,'8–12','rrr'],
+['Tricep Overhead Extension',3,'8–12','rrr']]},
+{t:'legs',e:'🟢',n:'Legs A',tag:'Legs · Calves · Abs',x:[
+['Back Squats',4,'4–8','ggyy',1,'never to failure'],
+['45° Back Extensions','2–3','8–12','yyy',0,'stop 1 rep short · round upper back slightly'],
+['Leg Extensions',3,'8–12','rrr'],
+['Leg Curls',3,'8–12','rrr'],
+['Standing Calf Raise',4,'8–12','rrrr',0,'pause at the bottom stretch'],
+['Cable Crunches',3,'8–12','rrr']]},
+{t:'pull',e:'🔵',n:'Pull B',tag:'Back · Biceps · Traps',x:[
+['Chest-Supported Row (T-Bar / Machine)',3,'8–12','gyr',1,'hits mid-back and traps'],
+['Lat Pulldown',3,'8–12','gyr',1],
+['Seated Cable Row',3,'8–12','gyr',1],
+['Cable Crossover Rear Delt Fly',3,'12–20','rrr'],
+['Barbell Curl',3,'6–8','yyr'],
+['Hammer Curl',3,'8–12','rrr'],
+['DB / Cable Shrugs',3,'8–12','rrr',0,'pause 1 sec at the top']]},
+{t:'push',e:'🔴',n:'Push B',tag:'Chest · Shoulders · Triceps',x:[
+['Incline DB Press',4,'4–8','gyyr',1],
+['Pec Deck',3,'8–12','rrr'],
+['Machine Shoulder Press',3,'8–12','gyr',1],
+['Cable Lateral Raise',4,'12–20','rrrr'],
+['Skull Crushers (EZ Bar)',3,'8–12','yyr',0,'lower the bar just behind your head'],
+['Tricep Overhead Extension',3,'8–12','rrr']]},
+{t:'legs',e:'🟢',n:'Legs B',tag:'Legs · Calves · Abs',x:[
+['Leg Press',3,'8–12','gyr',1],
+['Barbell RDLs',3,'6–8','ggy',1,'never to failure'],
+['Leg Extensions',3,'8–12','rrr'],
+['Leg Curls',3,'8–12','rrr'],
+['Seated Calf Raise',4,'10–15','rrrr',0,'pause at the bottom stretch'],
+['Cable Crunches',3,'8–12','rrr']]}
+];
+const tabs=document.getElementById('tabs'),panels=document.getElementById('panels');
+D.forEach((d,i)=>{
+  const b=document.createElement('button');
+  b.className='tab '+d.t;b.textContent=d.n;b.onclick=()=>show(i);tabs.appendChild(b);
+  let h='',prev=-1;
+  d.x.forEach(x=>{
+    const m=x[4]?1:0;
+    if(prev===1&&!m)h+='<div class="div"></div>';
+    prev=m;
+    h+=`<div class="ex${m?' main':''}"><div class="left"><div class="dots">${[...x[3]].map(c=>`<i class="dot ${c}"></i>`).join('')}</div><span class="name">${x[0]}${x[5]?`<span class="note">${x[5]}</span>`:''}</span></div><div class="meta"><span class="sets">${x[1]} sets</span><span class="reps">${x[2]}</span></div></div>`;
+  });
+  const p=document.createElement('div');
+  p.className='panel '+d.t;
+  p.innerHTML=`<div class="card"><div class="card-h"><span class="day">${d.e} ${d.n}</span><span class="tag">${d.tag}</span></div><div class="list">${h}</div></div>`;
+  panels.appendChild(p);
+});
+function show(i){
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',j===i));
+  document.querySelectorAll('.panel').forEach((p,j)=>p.classList.toggle('active',j===i));
+  try{localStorage.setItem('wk_tab',i)}catch(e){}
 }
-(function restoreTab() {
-  const saved = localStorage.getItem('ppl_active_tab');
-  if (!saved) return;
-  const panel = document.getElementById('tab-' + saved);
-  const btn = document.querySelector(`[onclick="showTab('${saved}',this)"]`);
-  if (panel && btn) {
-    document.querySelectorAll('.day-panel').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    panel.classList.add('active');
-    btn.classList.add('active');
-  }
-})();
+let s=0;try{s=+localStorage.getItem('wk_tab')||0}catch(e){}
+show(s<D.length?s:0);
 </script>
-
 </body>
 </html>
